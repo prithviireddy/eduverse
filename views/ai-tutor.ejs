@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <!-- Removed container class and max-width constraint -->
+    <div class="h-screen flex flex-col p-4">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col h-full">
+            <!-- Fixed Header -->
+            <div class="px-8 py-6 border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">AI Tutor</h1>
+                        <p class="text-sm text-gray-500">Your personalized learning assistant</p>
+                    </div>
+                    
+                    <!-- Skill Level Selector -->
+                    <div class="relative">
+                        <button @click="open = !open" 
+                                class="flex items-center gap-2 px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="currentLevel" class="flex items-center gap-2">
+                                <i class="fas fa-book text-green-600" id="levelIcon"></i>
+                                <span id="levelText" class="capitalize"><%- typeof skillLevel !== 'undefined' ? skillLevel : 'beginner' %></span>
+                            </span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        
+                        <div id="levelDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border z-10">
+                            <div class="py-1">
+                                <a href="#" class="level-option flex items-center px-4 py-2 hover:bg-gray-100" data-level="beginner">
+                                    <i class="fas fa-book text-green-600 w-5"></i>
+                                    <span class="ml-2">Beginner</span>
+                                </a>
+                                <a href="#" class="level-option flex items-center px-4 py-2 hover:bg-gray-100" data-level="intermediate">
+                                    <i class="fas fa-brain text-blue-600 w-5"></i>
+                                    <span class="ml-2">Intermediate</span>
+                                </a>
+                                <a href="#" class="level-option flex items-center px-4 py-2 hover:bg-gray-100" data-level="advanced">
+                                    <i class="fas fa-graduation-cap text-purple-600 w-5"></i>
+                                    <span class="ml-2">Advanced</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Chat Area with increased padding -->
+            <div id="chat-history" class="flex-1 overflow-y-auto px-8 py-6 space-y-4">
+                <% if (typeof messages !== 'undefined' && messages.length > 0) { %>
+                    <% messages.forEach(message => { %>
+                        <div class="flex <%= message.sender === 'user' ? 'justify-end' : 'justify-start' %>">
+                            <div class="max-w-3xl rounded-lg p-4 <%= message.sender === 'user' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-800' %>">
+                                <p class="whitespace-pre-wrap"><%= message.content %></p>
+                                <p class="text-xs mt-1 <%= message.sender === 'user' ? 'text-blue-100' : 'text-gray-500' %>">
+                                    <%= message.timestamp %>
+                                </p>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="flex flex-col items-center justify-center h-full text-gray-500">
+                        <i class="fas fa-brain text-6xl mb-4"></i>
+                        <p class="text-lg font-medium">Start a conversation with AI Tutor</p>
+                        <p class="text-sm">Select your skill level and ask a question</p>
+                    </div>
+                <% } %>
+
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="flex justify-center">
+                        <div class="bg-red-100 text-red-800 p-4 rounded-lg max-w-3xl">
+                            <p><%= error %></p>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- Fixed Input Area with increased padding -->
+            <div class="border-t border-gray-200 px-8 py-6 flex-shrink-0 bg-white">
+                <form action="/ai-tutor" method="post" id="chatForm" class="flex gap-3">
+                    <input type="hidden" name="skillLevel" id="skillLevelInput" value="<%- typeof skillLevel !== 'undefined' ? skillLevel : 'beginner' %>">
+                    
+                    <input type="text" 
+                           name="userInput" 
+                           id="userInput" 
+                           class="flex-1 p-4 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Ask your question here..."
+                           required>
+                    
+                    <button type="submit" 
+                            class="bg-blue-500 text-white px-8 py-4 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                            id="submitButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdown = document.getElementById('levelDropdown');
+            const levelOptions = document.querySelectorAll('.level-option');
+            const levelInput = document.getElementById('skillLevelInput');
+            const levelText = document.getElementById('levelText');
+            const levelIcon = document.getElementById('levelIcon');
+            
+            // Toggle dropdown
+            document.querySelector('button').addEventListener('click', function() {
+                dropdown.classList.toggle('hidden');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('button') && !e.target.closest('#levelDropdown')) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            // Level selection
+            const levelIcons = {
+                beginner: 'fa-book text-green-600',
+                intermediate: 'fa-brain text-blue-600',
+                advanced: 'fa-graduation-cap text-purple-600'
+            };
+
+            levelOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const level = this.dataset.level;
+                    levelInput.value = level;
+                    levelText.textContent = level;
+                    levelIcon.className = `fas ${levelIcons[level]}`;
+                    dropdown.classList.add('hidden');
+                });
+            });
+
+            // Form submission handling
+            const form = document.getElementById('chatForm');
+            const submitButton = document.getElementById('submitButton');
+
+            form.addEventListener('submit', function() {
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            });
+
+            // Auto scroll to bottom
+            const chatHistory = document.getElementById('chat-history');
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        });
+    </script>
+</body>
+</html>

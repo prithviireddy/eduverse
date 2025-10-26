@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coding Questions</title>
+  <style>
+    .questions-page { min-height:100vh; padding:40px; background:linear-gradient(to right,#eef2f3,#d9e4f5); font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .top-row { display:flex; justify-content:space-between; align-items:center; gap:20px; max-width:1400px; margin:0 auto 20px; flex-wrap:wrap; }
+    .title-wrap { display:flex; align-items:center; gap:16px; }
+    .questions-page h1 { font-size:2.4rem; font-weight:800; margin:0; color:#1e293b; }
+
+    /* leaderboard dropdown */
+    .leaderboard-wrap { position: relative; }
+    .leaderboard-toggle {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .leaderboard-toggle:hover { background: #1d4ed8; }
+
+    .leaderboard {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 110%;
+      width: 280px;
+      background: white;
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+    .leaderboard.show { display: block; }
+
+    .leaderboard-header {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: #1e293b;
+      text-align:center;
+    }
+    .leaderboard ol { list-style: none; padding: 0; margin: 0; }
+    .leaderboard li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      transition: all .2s;
+      font-size: 0.95rem;
+    }
+    .leaderboard li:hover { background: #e0f2fe; transform: translateY(-2px); }
+    .leaderboard li strong { font-size: 1rem; color: #0f172a; }
+    .rank-badge { font-weight: 800; margin-right: 8px; }
+    .rank-1 { color: #f59e0b; }
+    .rank-2 { color: #94a3b8; }
+    .rank-3 { color: #f97316; }
+    .points { font-size: 0.85rem; color: #475569; }
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg,#2563eb,#3b82f6);
+    }
+
+    .filters { display:flex; justify-content:center; gap:15px; margin-bottom:30px; flex-wrap:wrap; max-width:1400px; margin-left:auto; margin-right:auto; }
+    .filters input, .filters select { padding:10px 15px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.95rem; outline:none; transition:all .2s; }
+
+    .questions-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:25px; width:100%; max-width:1400px; margin:0 auto; }
+    .question-card { background:white; border-radius:15px; padding:20px; box-shadow:0 4px 10px rgba(0,0,0,0.08); transition:all .25s; border:2px solid transparent; cursor:pointer; text-decoration:none; display:block; color:inherit; }
+    .question-card.easy:hover { border-color:#22c55e; box-shadow:0 6px 14px rgba(34,197,94,0.18); }
+    .question-card.medium:hover { border-color:#facc15; box-shadow:0 6px 14px rgba(250,204,21,0.18); }
+    .question-card.hard:hover { border-color:#ef4444; box-shadow:0 6px 14px rgba(239,68,68,0.18); }
+    .question-card h2 { font-size:1.2rem; margin-bottom:10px; color:#0f172a; }
+    .difficulty { display:inline-block; font-size:.8rem; font-weight:700; margin-bottom:12px; text-transform:uppercase; }
+    .difficulty.easy { color:#22c55e; } .difficulty.medium { color:#eab308; } .difficulty.hard { color:#ef4444; }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; } .tag { background:#e2e8f0; padding:5px 10px; font-size:.8rem; border-radius:8px; color:#334155; }
+    .platform { display:flex; align-items:center; gap:8px; } .platform img { width:20px; height:20px; object-fit:contain; } .platform span { font-size:.9rem; font-weight:600; color:#1e293b; }
+    .no-results { font-size:1.2rem; color:#888; grid-column:span 3; text-align:center; margin-top:20px; }
+
+    .status-badge { display:inline-block; padding:6px 10px; border-radius:10px; font-weight:700; font-size:0.8rem; margin-top:10px; }
+    .status-solved { background:#ecfdf5; color:#065f46; border:1px solid #bbf7d0; }
+    .status-attempted { background:#fff7ed; color:#7c2d12; border:1px solid #fcd34d; }
+    .status-not { background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
+
+    @media (max-width:980px) {
+      .top-row { flex-direction:column; align-items:stretch; gap:12px; }
+      .filters { padding:0 12px; }
+    }
+  </style>
+</head>
+<body class="questions-page">
+  <div class="top-row">
+    <div class="title-wrap">
+      <h1>Coding Questions</h1>
+      <div class="leaderboard-wrap">
+        <button id="toggleLeaderboard" class="leaderboard-toggle">🏆 Leaderboard</button>
+        <div class="leaderboard" id="leaderboardBox" aria-live="polite">
+          <div class="leaderboard-header">Top Users</div>
+          <ol id="leaderboardList"><li>No entries yet</li></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:8px;color:#64748b;font-weight:600;max-width:1400px;margin-left:auto;margin-right:auto;">
+    Manage your solved/attempted questions locally. Set a username to track points.
+  </div>
+
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="Search questions..." />
+    <select id="difficultyFilter">
+      <option value="">All Difficulties</option>
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <select id="platformFilter">
+      <option value="">All Platforms</option>
+      <option value="leetcode">LeetCode</option>
+      <option value="codeforces">Codeforces</option>
+      <option value="hackerrank">HackerRank</option>
+    </select>
+  </div>
+
+  <div class="questions-grid" id="questionsGrid"></div>
+
+  <script src="/js/questions.js"></script>
+
+  <script>
+    // local keys
+    const USER_KEY = 'lc_username';
+    const LB_KEY = 'lc_leaderboard';
+
+    function debounce(fn, wait) {
+      let t;
+      return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
+    }
+
+    // leaderboard helpers
+    function getLeaderboard() {
+      return JSON.parse(localStorage.getItem(LB_KEY) || '{}');
+    }
+    function saveLeaderboard(obj) {
+      localStorage.setItem(LB_KEY, JSON.stringify(obj));
+    }
+    function renderLeaderboard() {
+      const lb = getLeaderboard();
+      const listEl = document.getElementById('leaderboardList');
+      const items = Object.keys(lb).map(u => ({ user: u, points: lb[u].points || 0, solved: lb[u].solved || 0 }));
+      items.sort((a,b) => b.points - a.points);
+
+      if (!items.length) {
+        listEl.innerHTML = '<li>No entries yet</li>';
+        return;
+      }
+
+      const maxPoints = items[0].points || 1;
+      listEl.innerHTML = items.slice(0,10).map((it, idx) => {
+        const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+        return `
+          <li>
+            <div>
+              <span class="rank-badge ${rankClass}">#${idx+1}</span>
+              <strong>${it.user}</strong>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${(it.points/maxPoints)*100}%"></div>
+              </div>
+            </div>
+            <span class="points">${it.points} pts</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function getCurrentUser() {
+      return localStorage.getItem(USER_KEY) || 'guest';
+    }
+
+    function renderQuestions(list) {
+      const grid = document.getElementById('questionsGrid');
+      grid.innerHTML = '';
+      if (!list || list.length === 0) {
+        grid.innerHTML = '<p class="no-results">No questions found</p>';
+        return;
+      }
+
+      const currentUser = getCurrentUser();
+
+      list.forEach((q, idx) => {
+        const diffClass = (q.difficulty || '').toLowerCase();
+        const iconSrc = q.icon || (`/icons/${(q.platform||'').toLowerCase().replace(/\s+/g, '')}.png`);
+        const tagsHtml = (q.tags && q.tags.length) ? q.tags.map(t => `<span class="tag">${t}</span>`).join('') : '';
+
+        const platformHtml = `
+          <div class="platform">
+            <img src="${iconSrc}" alt="${q.platform || ''}" onerror="this.style.display='none'">
+            <span>${q.platform || ''}</span>
+          </div>
+        `;
+
+        const qid = (q.id !== undefined && q.id !== null) ? q.id : idx;
+
+        const statusKey = `status_${currentUser}_q${qid}`;
+        const s = localStorage.getItem(statusKey);
+        const badgeText = s === 'solved' ? 'Solved' : s === 'attempted' ? 'Attempted' : 'Not Attempted';
+        const badgeClass = s === 'solved' ? 'status-solved' : s === 'attempted' ? 'status-attempted' : 'status-not';
+
+        const card = document.createElement('a');
+        card.href = "/questions/" + qid;
+        card.className = `question-card ${diffClass}`;
+        card.innerHTML = `
+          <h2>${q.title || ''}</h2>
+          <span class="difficulty ${diffClass}">${(q.difficulty || '').toUpperCase()}</span>
+          <div class="tags">${tagsHtml}</div>
+          ${platformHtml}
+          <div class="status-badge ${badgeClass}">${badgeText}</div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof questions === 'undefined') {
+        console.error('ERROR: "questions" is undefined.');
+        document.getElementById('questionsGrid').innerHTML = '<p class="no-results">Questions data missing</p>';
+        return;
+      }
+
+      const askUsername = () => {
+        let val = prompt("Enter your username:");
+        if (val && val.trim()) {
+          val = val.trim();
+          let lb = JSON.parse(localStorage.getItem(LB_KEY) || '{}');
+          if (lb[val]) {
+            alert("Welcome back, " + val + "!");
+          } else {
+            lb[val] = { points: 0, solved: 0 };
+            localStorage.setItem(LB_KEY, JSON.stringify(lb));
+            alert("Welcome, " + val + "! Your username is saved.");
+          }
+          localStorage.setItem(USER_KEY, val);
+          renderQuestions(questions);
+          renderLeaderboard();
+        } else {
+          alert("You must enter a username to continue.");
+          askUsername();
+        }
+      };
+      askUsername();
+
+      const original = Array.isArray(questions) ? questions.slice() : [];
+      const searchInput = document.getElementById('searchInput');
+      const difficultyFilter = document.getElementById('difficultyFilter');
+      const platformFilter = document.getElementById('platformFilter');
+
+      function applyFilters() {
+        const s = (searchInput.value || '').trim().toLowerCase();
+        const diff = (difficultyFilter.value || '').toLowerCase();
+        const plat = (platformFilter.value || '').toLowerCase();
+
+        const filtered = original.filter(q => {
+          const titleMatch = (q.title || '').toLowerCase().includes(s);
+          const diffMatch = !diff || (q.difficulty || '').toLowerCase() === diff;
+          const normalizedPlatform = (q.platform || '').toLowerCase().replace(/\s+/g,'');
+          const platMatch = !plat || normalizedPlatform === plat.replace(/\s+/g,'');
+          return titleMatch && diffMatch && platMatch;
+        });
+
+        renderQuestions(filtered);
+      }
+
+      renderQuestions(original);
+      renderLeaderboard();
+
+      searchInput.addEventListener('input', debounce(applyFilters, 200));
+      difficultyFilter.addEventListener('change', applyFilters);
+      platformFilter.addEventListener('change', applyFilters);
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === LB_KEY || e.key && e.key.startsWith('status_')) {
+          renderQuestions(original);
+          renderLeaderboard();
+        }
+      });
+
+      // leaderboard toggle
+      document.getElementById("toggleLeaderboard").addEventListener("click", () => {
+        document.getElementById("leaderboardBox").classList.toggle("show");
+      });
+      document.addEventListener("click", (e) => {
+        const lb = document.getElementById("leaderboardBox");
+        const toggle = document.getElementById("toggleLeaderboard");
+        if (!lb.contains(e.target) && !toggle.contains(e.target)) {
+          lb.classList.remove("show");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

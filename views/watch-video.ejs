@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Watch Course</title>
+
+   <!-- font awesome cdn link  -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+   
+   <!-- Tailwind CSS for additional styling -->
+   <script src="https://cdn.tailwindcss.com"></script>
+
+   <!-- custom css file link  -->
+   <link rel="stylesheet" href="/../css/style.css">
+
+   <style>
+       
+
+
+       /* Increase the width of the message containers */
+.flex .max-w-2xl {
+    max-width: 70%; /* Adjusts width to occupy more space */
+    word-wrap: break-word; /* Ensures long messages wrap within the container */
+}
+
+/* Center align logo and message vertically */
+.flex.items-center {
+    align-items: center;
+}
+
+/* Adjust avatar (logo) size */
+.w-10.h-10 {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%; /* Circular shape */
+}
+
+/* Add spacing between logo and message */
+.flex.items-center.space-x-4 {
+    gap: 1rem; /* Adds space between logo and message */
+}
+
+/* Adjust AI message bubble appearance */
+.bg-gray-100 {
+    background-color: #f3f4f6; /* Light gray for AI responses */
+}
+
+/* Adjust User message bubble appearance */
+.user-message {
+    background-color: #8e44ad; /* Consistent purple for user messages */
+    color: white;
+}
+
+
+/* Smooth transition for fade-in effect */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+     /* General Doubt Solver Section */
+.doubt-solver {
+    width: 100%;
+    max-width: 1000px; /* Limit the container's maximum width */
+    margin: 0 auto; /* Center the doubt solver section */
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Chat Container */
+#chatContainer .fade-in {
+    display: flex;
+    align-items: flex-start; /* Align icon and text at the top */
+    gap: 10px; /* Space between icon and text */
+    width: 90%; /* Set chat container width */
+    margin: 0 auto; /* Center the chat container */
+    padding: 10px;
+}
+
+#chatContainer .fade-in p {
+    font-size: 1.6rem; /* Adjust text size */
+    line-height: 1.5; /* Improve readability */
+}
+
+/* Response Icons */
+#chatContainer .fade-in .w-8.h-8 {
+    min-width: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #8e44ad; /* Icon background color */
+    color: white;
+    font-size: 1.4rem; /* Icon size */
+}
+
+/* Input Text Field */
+.doubt-solver input[type="text"] {
+    width: calc(100% - 150px); /* Adjust width based on button size */
+    font-size: 1.4rem; /* Adjust text size */
+    padding: 10px 15px;
+    border: 1px solid #ccc; /* Add a light border */
+    border-radius: 8px; /* Rounded corners */
+    outline: none;
+    transition: border-color 0.3s ease;
+    background-color: #f9f9f9;
+}
+
+.doubt-solver input[type="text"]:focus {
+    border-color: #8e44ad; /* Border color on focus */
+    box-shadow: 0 0 5px rgba(142, 68, 173, 0.5); /* Subtle focus effect */
+}
+
+/* Styling for the Send Button */
+.doubt-solver button {
+    background-color: #8e44ad; /* Set the background color */
+    color: #ffffff; /* Set text color */
+    font-size: 1.1rem; /* Ensure consistent font size */
+    padding: 0.75rem 1.5rem; /* Adjust padding for a better appearance */
+    border: none; /* Remove borders */
+    border-radius: 8px; /* Rounded corners */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem; /* Add spacing between icon and text */
+    cursor: pointer; /* Change cursor to pointer */
+    transition: background-color 0.3s ease; /* Add smooth hover transition */
+}
+
+/* Hover Effect for Send Button */
+.doubt-solver button:hover {
+    background-color: #732d91; /* Darker shade for hover */
+}
+/* Doubt Solver Logo and Text Alignment */
+.doubt-solver .header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem; /* Add space between logo and text */
+}
+
+.doubt-solver .header i {
+    font-size: 2rem; /* Increase logo size */
+    color: #8e44ad;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .doubt-solver input[type="text"] {
+        width: 100%; /* Full width for smaller screens */
+    }
+
+    .doubt-solver button {
+        width: 100%; /* Full-width button for smaller devices */
+    }
+
+    #chatContainer .fade-in {
+        width: 100%;
+    }
+}
+
+   /* Profile Container Styles */
+.profile {
+   padding: 2rem;
+   text-align: center;
+   position: relative;
+}
+
+/* Profile Image Container */
+.profile .image {
+   width: 100px;
+   height: 100px;
+   border-radius: 50%;
+   object-fit: cover;
+   margin: 0 auto 1rem auto; /* Centers the image horizontally with bottom margin */
+   display: block; /* Ensures the image is treated as a block element */
+   border: 2px solid var(--main-color); /* Optional: adds a border */
+}
+
+/* Header Profile Specific Styles */
+.header .profile {
+   position: absolute;
+   top: 120%;
+   right: 2rem;
+   background-color: var(--white);
+   border-radius: .5rem;
+   padding: 1.5rem;
+   text-align: center;
+   width: 250px;
+   transform: scale(0);
+   transform-origin: top right;
+   transition: .2s linear;
+}
+
+.header .profile.active {
+   transform: scale(1);
+}
+
+/* Header Profile Image */
+.header .profile .image {
+   width: 80px;
+   height: 80px;
+   margin: 0 auto 1rem auto;
+}
+
+/* Sidebar Profile Specific Styles */
+.side-bar .profile {
+   padding: 2rem;
+   text-align: center;
+}
+
+.side-bar .profile .image {
+   margin-bottom: 1rem;
+}
+
+/* Dark Mode Adjustments */
+body.dark .header .profile {
+   background-color: var(--black);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+   .header .profile {
+      width: 200px;
+      right: 1rem;
+   }
+   
+   .header .profile .image {
+      width: 70px;
+      height: 70px;
+   }
+}
+
+   </style>
+   
+</head>
+<body class="flex flex-col h-screen">
+   <div class="layout">
+      <header class="header">
+         <section class="flex">
+             <a class="logo"><%= video.title %></a>
+         
+             <div class="icons">
+                 <div id="menu-btn" class="fas fa-bars"></div>
+                 <div id="search-btn" class="fas fa-search"></div>
+                 <div id="user-btn" class="fas fa-user"></div>
+                 <div id="toggle-btn" class="fas fa-sun"></div>
+              </div>
+              <div class="profile">
+                 <img src="../images/pic-1.jpg" class="image" alt="">
+                 <h3 class="name"><%= username %></h3>
+                 <p class="role"><%= email %></p>
+                 <a href="/profile" class="btn">view profile</a>
+                 <div class="flex-btn">
+                    <a href="/login" class="option-btn">login</a>
+                    <a href="/register" class="option-btn">register</a>
+                 </div>
+              </div>
+            
+         </section>
+     </header>
+     <div class="side-bar">
+         <div id="close-btn"><i class="fas fa-times"></i></div>
+         <div class="profile">
+             <img src="../images/pic-1.jpg" class="image" alt="">
+             <h3 class="name"><%= username %></h3>
+             <p class="role"><%= email %></p>
+             <a href="/profile" class="btn">view profile</a>
+         </div>
+        
+         <nav class="navbar">
+             <a href="/home"><i class="fas fa-home"></i><span>Home</span></a>
+             <a href="/courses"><i class="fas fa-graduation-cap"></i><span>Courses</span></a>
+             <!-- <a href="/teachers"><i class="fas fa-chalkboard-user"></i><span>Teachers</span></a> -->
+             <a href="/roadmapPrompt"><i class="fas fa-chalkboard-user"></i><span>Ai Roadmap</span></a>
+              <a href="/doubtPrompt"><i class="fas fa-question-circle"></i><span>Doubt Sover</span></a>
+              <a href="/code_editor"><i class="fas fa-code"></i><span>CodeLab</span></a>
+             <a href="/contact"><i class="fas fa-headset"></i><span>Contact Us</span></a>
+             
+          </nav>
+     </div>
+        
+
+         <section class="watch-video p-4">
+            <div class="video-container max-w-6xl mx-auto bg-white rounded-xl shadow-lg">
+               <!-- Video Container -->
+               <div class="video mb-4">
+                  <iframe 
+                     class="w-full h-[200px] sm:h-[300px] md:h-[400px] lg:h-[500px] rounded-t-xl"
+                     src="https://www.youtube.com/embed/<%= video.id %>" 
+                     title="<%= video.title %>" 
+                     frameborder="0" 
+                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                     allowfullscreen>
+                  </iframe>
+               </div>
+         
+               <!-- Video Title -->
+               <h5 class="text-2xl md:text-4xl font-bold text-gray-800 mb-6 px-6 pt-4 text-center">
+                  <%= video.title %>
+               </h5>
+               
+               <!-- Doubt Solver Section -->
+               <div class="doubt-solver bg-gray-50 p-6 rounded-b-xl">
+                  <!-- Form -->
+                  <form id="questionForm" class="flex flex-col sm:flex-row gap-3 mb-6">
+                     <input
+                       type="text"
+                        name="prompt"
+                        placeholder="Ask a doubt........."
+                        required
+                        class="flex-1 bg-gray-100 text-gray-800 placeholder-gray-500 rounded-lg px-4 py-3 border border-gray-200 focus:ring-2 focus:ring-[#8e44ad]"
+                     >
+                     <button
+    type="submit"
+    class="flex items-center justify-center px-6 py-3 rounded-lg bg-[#8e44ad] text-white font-medium hover:bg-[#732d91] transition-colors"
+>
+    <i class="fas fa-paper-plane mr-2"></i>
+    <span>Send</span>
+</button>
+                  </form>
+         
+                  <!-- Chat Container -->
+                  <div id="chatContainer" class="space-y-4">
+                     <!-- Responses dynamically added -->
+                  </div>
+               </div>
+            </div>
+         </section>
+         
+      </div>
+   </div>
+
+   <script>
+        const form = document.getElementById("questionForm");
+        const chatContainer = document.getElementById("chatContainer");
+    
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+    
+            const inputField = form.elements["prompt"];
+            const userMessage = inputField.value.trim();
+    
+            if (!userMessage) return;
+    
+            // Add the user's message to the chat
+            const userMessageHTML = `
+            <div class="flex items-end space-x-3 fade-in justify-end">
+                    <div class="flex-1 max-w-3xl">
+                        <div class="message-bubble rounded-2xl rounded-tr-none p-4 bg-[#8e44ad] text-white">
+                            <p class="whitespace-pre-wrap">${userMessage}</p>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gray-200 flex items-center justify-center">
+    <i class="fas fa-user w-5 h-5 text-white text-center"></i>
+</div>
+
+                    </div>
+                </div>
+
+            `;
+            chatContainer.insertAdjacentHTML('beforeend', userMessageHTML);
+    
+            inputField.value = "";
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+            try {
+                const response = await fetch("/doubtPrompt", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ 
+                        prompt: userMessage, 
+                        videoTitle: "<%= video.title %>" 
+                    }),
+                });
+                const data = await response.json();
+    
+                const aiResponseHTML = `
+             <div class="flex items-start space-x-3 fade-in">
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-lg bg-[#8e44ad] flex items-center justify-center">
+                                <i class="fas fa-robot w-5 h-5 text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 max-w-3xl">
+                            <div class="message-bubble rounded-2xl rounded-tl-none p-4 bg-gray-100 text-gray-900">
+                                <p class="whitespace-pre-wrap">${data.response}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                `;
+                chatContainer.insertAdjacentHTML('beforeend', aiResponseHTML);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        });
+    </script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Analysis Results</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <style>
+    .bg-primary { background-color: #6c5ce7; }
+    .text-primary { color: #6c5ce7; }
+    .hover-primary:hover { background-color: #5a4ad1; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-4xl bg-white rounded-2xl shadow-lg p-8 space-y-6">
+    
+    <h1 class="text-3xl font-bold text-primary text-center mb-6">
+      <i class="fas fa-file-alt mr-2"></i> Resume Analysis Results
+    </h1>
+
+    <!-- Overall Score -->
+    <div class="flex flex-col items-center mb-8">
+      <span class="text-lg font-semibold text-gray-600 mb-2">Overall Strength Score</span>
+      <div class="relative w-full max-w-sm">
+        <div class="w-full bg-gray-200 rounded-full h-4">
+          <div class="bg-primary h-4 rounded-full transition-all"
+               style="width: <%= (overallStrengthScore.score / overallStrengthScore.outOf) * 100 %>%"></div>
+        </div>
+        <span class="absolute inset-0 flex items-center justify-center text-sm font-bold text-white-700">
+          <%= overallStrengthScore.score %>/<%= overallStrengthScore.outOf %>
+        </span>
+      </div>
+      <p class="text-sm text-gray-500 mt-2"><%= overallStrengthScore.explanation %></p>
+    </div>
+
+    <!-- Sections -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="p-6 border rounded-lg bg-gray-50 shadow-sm">
+        <h2 class="text-xl font-bold text-green-600 mb-3">
+          <i class="fas fa-thumbs-up mr-2"></i> Good Points
+        </h2>
+        <ul class="list-disc pl-6 space-y-1 text-gray-700">
+          <% goodPoints.forEach(point => { %>
+            <li><%= point %></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="p-6 border rounded-lg bg-gray-50 shadow-sm">
+        <h2 class="text-xl font-bold text-yellow-600 mb-3">
+          <i class="fas fa-exclamation-triangle mr-2"></i> Areas to Improve
+        </h2>
+        <ul class="list-disc pl-6 space-y-1 text-gray-700">
+          <% areasToImprove.forEach(point => { %>
+            <li><%= point %></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="p-6 border rounded-lg bg-gray-50 shadow-sm md:col-span-2">
+        <h2 class="text-xl font-bold text-blue-600 mb-3">
+          <i class="fas fa-lightbulb mr-2"></i> Suggested Changes
+        </h2>
+        <ul class="list-disc pl-6 space-y-1 text-gray-700">
+          <% suggestedChanges.forEach(point => { %>
+            <li><%= point %></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="p-6 border rounded-lg bg-gray-50 shadow-sm md:col-span-2">
+        <h2 class="text-xl font-bold text-purple-600 mb-3">
+          <i class="fas fa-rocket mr-2"></i> Opportunities
+        </h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="font-semibold mb-2">Potential Roles:</h3>
+            <ul class="list-disc pl-6 space-y-1 text-gray-700">
+              <% opportunities.roles.forEach(role => { %>
+                <li><%= role %></li>
+              <% }) %>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold mb-2">Industries:</h3>
+            <ul class="list-disc pl-6 space-y-1 text-gray-700">
+              <% opportunities.industries.forEach(industry => { %>
+                <li><%= industry %></li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back button -->
+    <div class="text-center mt-8">
+      <a href="/resume" class="px-6 py-3 bg-primary text-white rounded-lg shadow hover-primary transition">
+        <i class="fas fa-upload mr-2"></i> Analyze Another Resume
+      </a>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>EduVerse - Home</title>
+
+   <!-- Font Awesome CDN link -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+   <link rel="stylesheet" href="../css/style.css">
+
+   <style>
+
+.courses .box-container {
+   display: flex;
+   flex-wrap: wrap; /* Allow wrapping to handle multiple rows */
+   gap: 1rem; /* Space between items */
+   justify-content: center; /* Center items */
+}
+
+.courses .box-container .box {
+   flex: 1 1 calc(30% - 1rem); /* Default width: 25% of container */
+   max-width: calc(40% - 1rem);
+   min-width: 300px; /* Minimum size for single courses */
+   padding: 1rem;
+   border: 1px solid #ddd;
+   border-radius: 10px;
+   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+   transition: all 0.3s ease; /* Smooth resizing */
+}
+
+/* For smaller screen sizes */
+@media (max-width: 768px) {
+   .courses .box-container .box {
+      flex: 1 1 calc(50% - 1rem); /* Adjust to half-width for smaller screens */
+      max-width: calc(50% - 1rem);
+   }
+}
+
+@media (max-width: 480px) {
+   .courses .box-container .box {
+      flex: 1 1 100%; /* Full-width for small devices */
+      max-width: 100%;
+   }
+}
+
+   /* Updated styling for the filter container aligned to the left with increased size */
+   .filter-container {
+      display: flex;
+      gap: 1rem;                       /* Increased gap between buttons */
+      margin: 1.5rem 0;                /* More space around the filter container */
+      justify-content: flex-start;     /* Align buttons to the left */
+      flex-wrap: wrap;                 /* Wrap buttons to next line if needed */
+      padding: 1rem;                   /* Added padding for a larger appearance */
+      background-color: #f3f3f3;       /* Subtle background color to make it stand out */
+      border-radius: 8px;              /* Rounded edges */
+   }
+
+   /* Button styling remains consistent */
+   .filter-container button {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border: 2px solid var(--main-color);
+      color: var(--main-color);
+      background-color: #fff;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease;
+   }
+
+   /* Hover and active states for the buttons */
+   .filter-container button:hover {
+      background-color: var(--main-color);
+      color: #fff;
+   }
+
+   .filter-container button.active {
+      background-color: var(--main-color);
+      color: #fff;
+   }
+
+.heading-container {
+   display: flex;                    /* Use flexbox for alignment */
+   align-items: center;              /* Center items vertically */
+                 /* Space below the heading */
+}
+
+.heading {
+   font-size: 2rem;                  /* Font size for Courses heading */
+   font-weight: bold;                /* Bold font weight */
+   color: var(--main-color);         /* Main color for text */
+   padding: 1rem 2rem;               /* Padding for box effect */
+   border: 2px solid var(--main-color); /* Border around the heading */
+   border-radius: 10px;              /* Rounded corners */
+   margin-right: 1rem;               /* Space between headings */
+}
+
+.playlist-heading {
+   font-size: 1.5rem;                /* Font size for Playlist heading */
+   font-weight: normal;               /* Normal font weight */
+   color: var(--main-color);          /* Main color for text */
+   padding: 1rem;                    /* Padding for consistency */
+   border: 1px solid var(--main-color); /* Optional border */
+   border-radius: 5px;               /* Rounded corners */
+}
+
+
+
+      .header .flex {
+         padding: 1.5rem 7%;
+      }
+
+      .logo {
+         font-size: 2.5rem;
+         font-weight: bold;
+         color: var(--main-color);
+      }
+
+      .search-form input {
+         padding: 1rem;
+      }
+
+      .box {
+         transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .box:hover {
+         transform: translateY(-5px);
+         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .inline-btn,
+      .inline-option-btn {
+         transition: background-color 0.3s ease;
+      }
+
+      .inline-btn:hover,
+      .inline-option-btn:hover {
+         opacity: 0.9;
+      }
+
+      .footer {
+         padding: 2rem 7%;
+      }
+   </style>
+</head>
+
+<body>
+
+   <header class="header">
+      <section class="flex">
+         <a href="/home" class="logo">EduVerse</a>
+
+         <!-- Search Form with Filter Functionality -->
+         <form action="#" method="post" class="search-form" onsubmit="return false;">
+            <input type="text" id="search_box" required placeholder="Search courses..." maxlength="100" oninput="filterCourses()">
+            <button type="button" class="fas fa-search"></button>
+         </form>
+
+         <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <div id="user-btn" class="fas fa-user"></div>
+            <div id="toggle-btn" class="fas fa-sun"></div>
+         </div>
+         <% if (locals.user) { %>
+            <div class="user-info">
+              <p><strong>Email:</strong>
+                  <%= user.email %>
+               </p>
+               <a href="/logout" class="logout-btn">
+                  <i class="fas fa-sign-out-alt"></i> Logout
+               </a>
+            </div>
+            <% } %>
+      </section>
+   </header>
+
+   <div class="side-bar">
+
+      <div id="close-btn">
+         <i class="fas fa-times"></i>
+      </div>
+   
+      <div class="profile">
+         <img src="../images/pic-1.jpg" class="image" alt="">
+         <h3 class="name">Rohith</h3>
+         <p class="role">student</p>
+         <a href="/profile" class="btn">view profile</a>
+      </div>
+   
+      <nav class="navbar">
+         <a href="/home"><i class="fas fa-home"></i><span>Home</span></a>
+         <!-- <a href="/about"><i class="fas fa-question"></i><span>About</span></a> -->
+         <a href="/courses"><i class="fas fa-graduation-cap"></i><span>Courses</span></a>
+         <a href="/teachers"><i class="fas fa-chalkboard-user"></i><span>Teachers</span></a>
+         <a href="/roadmapPrompt"><i class="fas fa-chalkboard-user"></i><span>Roadmap</span></a>
+         <a href="/doubtPrompt"><i class="fas fa-chalkboard-user"></i><span>AI assistant</span></a>
+   
+         <a href="/contact"><i class="fas fa-headset"></i><span>Contact Us</span></a>
+      </nav>
+   
+   </div>
+      </div>
+      </section>
+
+
+   </header>
+
+   <section class="courses">
+      <div class="heading-container">
+         <h1 class="heading" onclick="goToCourses()">Courses</h1>
+         <h2 class="heading" onclick="goToPlaylist()">Playlist</h2>
+      </div>
+
+      <div class="filter-container">
+         <button onclick="filterByStream('All')">All</button>
+         <button onclick="filterByStream('Computer Science')">Computer Science</button>
+         <button onclick="filterByStream('Electrical Engineering')">Electrical Engineering</button>
+         <button onclick="filterByStream('Civil Engineering')">Civil Engineering</button>
+         <button onclick="filterByStream('Electronics and Communication')">Electronics and Communication</button>
+         <button onclick="filterByStream('Cyber Security')">Cyber Security</button>
+         <button onclick="filterByStream('medicine')">Medicine</button>
+      </div>
+       
+      <div class="box-container" id="video-container"></div>
+   </section>
+   
+   
+
+
+   <!-- Custom JS file link -->
+   <script src="../js/script.js"></script>
+
+   <!-- JavaScript for embedding and filtering courses -->
+   <script>
+      var playlist = [
+  {id:'PLGjplNEQ1it8-0CmoljS5yeV-GlKSUEt0', title:'Python', stream:'Computer Science'},
+];
+
+function embedYouTubePlaylists(playlists) {
+    var container = document.getElementById('video-container');
+    container.innerHTML = '';  // Clear existing content
+
+    playlists.forEach(function(playlist) {
+        var box = document.createElement('div');
+        box.className = 'box';
+
+        var thumb = document.createElement('div');
+        thumb.className = 'thumb';
+
+        var link = document.createElement('a');
+        link.href = 'https://www.youtube.com/playlist?list=' + playlist.id;
+
+        // Use the first video ID in the playlist to generate the thumbnail
+        var firstVideoId = playlist.id.split(',')[0];  // Assuming the first video ID is the first item
+        var img = document.createElement('img');
+        img.src = `https://img.youtube.com/vi/${firstVideoId}/default.jpg`;  // Get the thumbnail for the first video
+        img.alt = 'Playlist Thumbnail';
+
+        var title = document.createElement('h3');
+        title.className = 'title';
+        title.textContent = playlist.title;
+
+        link.appendChild(img);
+        link.appendChild(title);
+        thumb.appendChild(link);
+        box.appendChild(thumb);
+        container.appendChild(box);
+    });
+}
+
+embedYouTubePlaylists(playlist);  // Display all playlists by default   
+
+      // Filter courses based on search input
+      function filterCourses() {
+         var searchQuery = document.getElementById('search_box').value.toLowerCase();
+         var filteredVideos = videos.filter(function(video) {
+            return video.title.toLowerCase().includes(searchQuery);
+         });
+
+         embedYouTubeVideos(filteredVideos);  // Display filtered results
+      }
+
+      function filterByStream(stream) {
+   var filteredVideos = stream === 'All' ? videos : videos.filter(function(video) {
+      return video.stream === stream;
+   });
+   embedYouTubeVideos(filteredVideos);  // Display filtered videos
+    }
+      
+    function goToCourses() {
+      window.location.href = '/courses'; // Adjust this path based on your routing configuration
+    }
+   
+      
+   </script>
+
+</body>
+</html>

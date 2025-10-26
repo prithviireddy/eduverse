@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>EduVerse | Courses</title>
+
+   <!-- Font Awesome CDN link -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+   <link rel="stylesheet" href="../css/style.css">
+
+   <style>
+            .courses .box-container {
+   display: flex;
+   flex-wrap: wrap; /* Allow wrapping to handle multiple rows */
+   gap: 1rem; /* Space between items */
+   justify-content: center; /* Center items */
+}
+
+.courses .box-container .box {
+   flex: 1 1 calc(30% - 1rem); /* Default width: 25% of container */
+   max-width: calc(40% - 1rem);
+   min-width: 300px; /* Minimum size for single courses */
+   padding: 1rem;
+   border: 1px solid #ddd;
+   border-radius: 10px;
+   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+   transition: all 0.3s ease; /* Smooth resizing */
+}
+
+/* For smaller screen sizes */
+@media (max-width: 768px) {
+   .courses .box-container .box {
+      flex: 1 1 calc(50% - 1rem); /* Adjust to half-width for smaller screens */
+      max-width: calc(50% - 1rem);
+   }
+}
+
+@media (max-width: 480px) {
+   .courses .box-container .box {
+      flex: 1 1 100%; /* Full-width for small devices */
+      max-width: 100%;
+   }
+}
+   /* Updated styling for the filter container aligned to the left with increased size */
+   .filter-container {
+   display: flex;
+   overflow-x: auto;               /* Enable horizontal scrolling */
+   overflow-y: hidden;             /* Prevent vertical scrolling */
+   white-space: nowrap;            /* Prevent buttons from wrapping */
+   gap: 0.5rem;                    /* Space between buttons */
+   margin: 1.5rem 0;               /* Vertical margin */
+   padding: 1rem;                  /* Padding around the container */
+   background-color: #f3f3f3;      /* Subtle background color */
+   border-radius: 8px;             /* Rounded edges */
+   
+   /* Scrollbar customization for WebKit browsers */
+   scrollbar-width: thin;          /* Thin scrollbar for Firefox */
+   scrollbar-color: rgba(0,0,0,0.2) transparent; /* Scrollbar color */
+}
+
+/* Scrollbar styling for WebKit browsers (Chrome, Safari, newer Edge) */
+.filter-container::-webkit-scrollbar {
+   height: 8px;                    /* Horizontal scrollbar height */
+}
+
+.filter-container::-webkit-scrollbar-thumb {
+   background-color: rgba(0,0,0,0.2); /* Light scrollbar thumb */
+   border-radius: 4px;             /* Rounded scrollbar thumb */
+}
+
+.filter-container::-webkit-scrollbar-track {
+   background-color: transparent;  /* Transparent scrollbar track */
+}
+
+.filter-container button {
+   flex-shrink: 0;                 /* Prevent buttons from shrinking */
+   padding: 0.75rem 1.5rem;
+   font-size: 1rem;
+   font-weight: bold;
+   border: 2px solid var(--main-color);
+   color: var(--main-color);
+   background-color: #fff;
+   border-radius: 5px;
+   cursor: pointer;
+   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Hover and active states for the buttons */
+.filter-container button:hover {
+   background-color: var(--main-color);
+   color: #fff;
+}
+
+.filter-container button.active {
+   background-color: var(--main-color);
+   color: #fff;
+}
+.heading-container {
+   display: flex;                    /* Use flexbox for alignment */
+   align-items: center;              /* Center items vertically */
+                 /* Space below the heading */
+}
+
+.heading {
+   font-size: 2rem;                  /* Font size for Courses heading */
+   font-weight: bold;                /* Bold font weight */
+   color: var(--main-color);         /* Main color for text */
+   padding: 1rem 2rem;               /* Padding for box effect */
+   border: 2px solid var(--main-color); /* Border around the heading */
+   border-radius: 10px;              /* Rounded corners */
+   margin-right: 1rem;               /* Space between headings */
+}
+
+.playlist-heading {
+   font-size: 1.5rem;                /* Font size for Playlist heading */
+   font-weight: normal;               /* Normal font weight */
+   color: var(--main-color);          /* Main color for text */
+   padding: 1rem;                    /* Padding for consistency */
+   border: 1px solid var(--main-color); /* Optional border */
+   border-radius: 5px;               /* Rounded corners */
+}
+
+
+
+      .header .flex {
+         padding: 1.5rem 7%;
+      }
+
+      .logo {
+         font-size: 2.5rem;
+         font-weight: bold;
+         color: var(--main-color);
+      }
+
+      .search-form input {
+         padding: 1rem;
+      }
+
+      .box {
+         transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .box:hover {
+         transform: translateY(-5px);
+         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .inline-btn,
+      .inline-option-btn {
+         transition: background-color 0.3s ease;
+      }
+
+      .inline-btn:hover,
+      .inline-option-btn:hover {
+         opacity: 0.9;
+      }
+
+      .footer {
+         padding: 2rem 7%;
+      }
+      .filter-btn {
+   padding: 0.5rem 1rem;
+   background: #fff;
+   border: 1px solid var(--main-color);
+   color: var(--main-color);
+   border-radius: 0.5rem;
+   cursor: pointer;
+   transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+   background: var(--main-color);
+   color: #fff;
+}
+   </style>
+</head>
+
+<body>
+
+   <header class="header">
+      <section class="flex">
+         <a href="/home" class="logo">EduVerse</a>
+
+         <!-- Search Form with Filter Functionality -->
+         <form action="#" method="post" class="search-form" onsubmit="return false;">
+            <input type="text" id="search_box" required placeholder="Search courses..." maxlength="100" oninput="filterCourses()">
+            <button type="button" class="fas fa-search"></button>
+         </form>
+
+         <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <div id="user-btn" class="fas fa-user"></div>
+            <div id="toggle-btn" class="fas fa-sun"></div>
+         </div>
+         <div class="profile">
+            <img src="../images/pic-1.jpg" class="image" alt="">
+            <h3 class="name"><%= username %></h3>
+            <p class="role"><%= email %></p>
+            <a href="/profile" class="btn">view profile</a>
+            <div class="flex-btn">
+               <a href="/logout" class="option-btn">logout</a>
+               <a href="/register" class="option-btn">register</a>
+            </div>
+        
+      </section>
+   </header>
+
+   <div class="side-bar">
+
+      <div id="close-btn">
+         <i class="fas fa-times"></i>
+      </div>
+   
+      <div class="profile">
+         <img src="../images/pic-1.jpg" class="image" alt="">
+         <h3 class="name"><%= username %></h3>
+         <p class="role"><%= email %></p>
+         <a href="/profile" class="btn">view profile</a>
+      </div>
+   
+      <nav class="navbar">
+      <a href="/home"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="/courses"><i class="fas fa-graduation-cap"></i><span>Courses</span></a>
+      <!-- <a href="/teachers"><i class="fas fa-chalkboard-user"></i><span>Teachers</span></a> -->
+      <a href="/roadmapPrompt"><i class="fas fa-chalkboard-user"></i><span>AI Pro Roadmap</span></a>
+      <a href="/doubtPrompt"><i class="fas fa-question-circle"></i><span>AI Doubt Solver</span></a>
+      <a href="/quiz"><i class="fas fa-brain"></i><span>AI Quiz</span></a>
+      <a href="/code_editor"><i class="fas fa-code"></i><span>CodeLab</span></a>
+      <a href="/resume"><i class="fas fa-file-alt"></i></i><span>Resume Analyser</span></a>
+         
+      </nav>
+   
+   </div>
+      </div>
+      </section>
+
+
+   </header>
+
+   <section class="courses">
+      <div class="heading-container">
+         <h1 class="heading"onclick="goToCourses()">Courses</h1>
+         <!-- <h2 class="heading" onclick="goToPlaylist()">Playlist</h2> -->
+      </div>
+
+    <!-- Categories and Topics Section -->
+<div class="course-filters" style="margin: 2rem auto; max-width: 1200px; padding: 0 1rem;">
+   <!-- Top Categories -->
+   <div style="margin-bottom: 2rem;">
+      <h2 style="font-size: 1.3rem; margin-bottom: 1rem; color: var(--main-color);">Top Categories</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+         <button onclick="filterByStream('All')" class="filter-btn">All Courses</button>
+         <button onclick="filterByStream('Computer Science')" class="filter-btn">Computer Science</button>
+         <button onclick="filterByStream('Electrical Engineering')" class="filter-btn">Electrical</button>
+         <button onclick="filterByStream('civil engineering')" class="filter-btn">Civil</button>
+         <button onclick="filterByStream('cyber security')" class="filter-btn">Cyber Security</button>
+         <button onclick="filterByStream('aiml')" class="filter-btn">AI & ML</button>
+         <button onclick="filterByStream('Electronics and Communication')"class="filter-btn">Electronics and Communication</button>
+         <button onclick="filterByStream('medicine')"class="filter-btn">Medicine</button>
+         <button onclick="filterByStream('ca')"class="filter-btn">CA</button>
+         <button onclick="filterByStream('Information technology')"class="filter-btn">Information technology</button>
+      </div>
+   </div>
+   </div>
+</div>
+       
+      <div class="box-container" id="video-container"></div>
+   </section>
+   
+   
+   
+
+   <!-- Custom JS file link -->
+   <script src="../js/script.js"></script>
+
+   <div id="videosData" data-videos='<%- JSON.stringify(videos) %>' style="display: none;"></div>
+
+   <!-- JavaScript for embedding and filtering courses -->
+   <script>
+      // Sample YouTube videos data
+      const videos = JSON.parse(document.getElementById("videosData").getAttribute("data-videos"));
+      console.log(videos); 
+ 
+      // Function to display courses in the video container
+      function embedYouTubeVideos(videos) {
+         var container = document.getElementById('video-container');
+         container.innerHTML = '';  // Clear existing content
+
+         videos.forEach(function(video) {
+            var box = document.createElement('div');
+            box.className = 'box';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'thumb';
+
+            var link = document.createElement('a');
+            link.href = '/watch-video?id=' + video.id;
+
+            var img = document.createElement('img');
+            img.src = 'https://img.youtube.com/vi/' + video.id + '/0.jpg';
+            img.alt = 'Video Thumbnail';
+
+            var title = document.createElement('h3');
+            title.className = 'title';
+            title.textContent = video.title;
+
+            link.appendChild(img);
+            link.appendChild(title);
+            thumb.appendChild(link);
+            box.appendChild(thumb);
+            container.appendChild(box);
+         });
+      }
+
+      // Display all videos initially
+      embedYouTubeVideos(videos);
+
+      // function embedYouTubePlaylists(playlists) {
+         // var container = document.getElementById('video-container');
+         // container.innerHTML = '';  // Clear existing content
+
+         // playlists.forEach(function(playlist) {
+         //    var box = document.createElement('div');
+         //    box.className = 'box';
+
+         //    var thumb = document.createElement('div');
+         //    thumb.className = 'thumb';
+
+         //    var link = document.createElement('a');
+         //    link.href = '/watch-video?id=' + playlist.id;
+
+         //    var img = document.createElement('img');
+         //    img.src = 'https://img.youtube.com/vi/<PLAYLIST_ID>/default.jpg';
+         //    img.alt = 'Playlist Thumbnail';
+
+         //    var title = document.createElement('h3');
+         //    title.className = 'title';
+         //    title.textContent = playlist.title;
+
+         //    link.appendChild(img);
+         //    link.appendChild(title);
+         //    thumb.appendChild(link);
+         //    box.appendChild(thumb);
+         //    container.appendChild(box);
+         // });
+      
+
+      // Filter courses based on search input
+      function filterCourses() {
+    var searchQuery = document.getElementById('search_box').value.toLowerCase();
+    console.log("Search Query:", searchQuery);
+    var filteredVideos = videos.filter(function(video) {
+        // Ensure the video object has a title before checking
+        return video.title && video.title.toLowerCase().includes(searchQuery);
+    });
+    console.log("Filtered Videos:", filteredVideos);
+    embedYouTubeVideos(filteredVideos); // Display filtered results
+}
+
+      function filterByStream(stream) {
+   var filteredVideos = stream === 'All' ? videos : videos.filter(function(video) {
+      return video.stream === stream;
+   });
+   embedYouTubeVideos(filteredVideos);  // Display filtered videos
+    }
+
+    function goToPlaylist() {
+   window.location.href = '/playlist'; // Adjust this path based on your routing configuration
+    }
+
+    function goToCourses() {
+      window.location.href = '/courses'; // Adjust this path based on your routing configuration
+    }
+
+   </script>
+
+</body>
+</html>

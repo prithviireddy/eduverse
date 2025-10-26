@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Knowledge Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+    <style>
+        /* Reuse styles from your registration page */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(45deg, #FF61D8, #9C4EFF, #6D68FF, #4890FF);
+            background-size: 300% 300%;
+            animation: gradient 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 48px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.27);
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+
+        h3 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .quiz-question {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .quiz-option {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        .quiz-option label {
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .quiz-result {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 4px solid #00ff00;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h3>AI Knowledge Quiz</h3>
+        
+        <form id="quizForm">
+            <div class="quiz-question">
+                <p>1. What does AI stand for?</p>
+                <div class="quiz-option">
+                    <input type="radio" name="q1" value="a" id="q1a">
+                    <label for="q1a">a) Artificial Intelligence</label>
+                </div>
+                <div class="quiz-option">
+                    <input type="radio" name="q1" value="b" id="q1b">
+                    <label for="q1b">b) Automated Interface</label>
+                </div>
+                <div class="quiz-option">
+                    <input type="radio" name="q1" value="c" id="q1c">
+                    <label for="q1c">c) Advanced Integration</label>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <p>2. Which is a common AI application?</p>
+                <div class="quiz-option">
+                    <input type="radio" name="q2" value="a" id="q2a">
+                    <label for="q2a">a) Machine Learning</label>
+                </div>
+                <div class="quiz-option">
+                    <input type="radio" name="q2" value="b" id="q2b">
+                    <label for="q2b">b) Manual Computing</label>
+                </div>
+                <div class="quiz-option">
+                    <input type="radio" name="q2" value="c" id="q2c">
+                    <label for="q2c">c) Basic Arithmetic</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">Submit Quiz</button>
+        </form>
+
+        <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            
+            let score = 0;
+            if (q1 && q1.value === 'a') score++;
+            if (q2 && q2.value === 'a') score++;
+
+            const resultDiv = document.getElementById('quizResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                Quiz Completed! Score: ${score}/2 (${(score/2)*100}%)
+                <br><a href="/dashboard" style="color: white; margin-top: 10px; display: inline-block;">Continue to Dashboard</a>
+            `;
+
+            // Optionally send results to server
+            fetch('/quiz/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ score: score })
+            });
+        });
+    </script>
+</body>
+</html>

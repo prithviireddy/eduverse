@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Question Details</title>
+  <style>
+    /* (existing CSS you provided) */
+    :root { --bg: #f6fbff; --card: #fff; --muted: #6b7280; }
+    body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background: linear-gradient(180deg,var(--bg),#f3f7ff); }
+    .container { display:grid; grid-template-columns:48% 52%; gap:20px; padding:20px; min-height:100vh; box-sizing:border-box; }
+    .panel { background:var(--card); border-radius:12px; padding:18px; box-shadow: 0 6px 18px rgba(15,23,42,0.06); overflow:hidden; }
+    .left { overflow-y:auto; max-height: calc(100vh - 48px); }
+    .header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    h1 { margin:0; font-size:1.6rem; color:#0f172a; }
+    .difficulty { padding:6px 12px; border-radius:16px; font-weight:700; text-transform:uppercase; font-size:0.85rem; }
+    .difficulty.easy { background:#e6ffed; color:#057a3a; border:1px solid rgba(34,197,94,0.12); }
+    .difficulty.medium { background:#fff7e6; color:#a16207; border:1px solid rgba(250,204,21,0.12); }
+    .difficulty.hard { background:#ffecec; color:#9b1d0f; border:1px solid rgba(239,68,68,0.12); }
+
+    .meta { display:flex; gap:12px; align-items:center; margin-top:12px; margin-bottom:12px; }
+    .platform img { width:22px; height:22px; object-fit:contain; }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .tag { background:#eef2ff; padding:6px 10px; border-radius:8px; font-weight:600; color:#0f172a; }
+
+    .description h3 { margin:10px 0 6px; color:#0f172a; }
+    .description p { color:#344054; line-height:1.6; }
+
+    .example { background:#fbfdff; padding:12px; border-radius:8px; margin-bottom:10px; border:1px solid #eef2ff; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px; background:transparent; }
+    .toolbar-left { display:flex; gap:8px; align-items:center; }
+    .toolbar select, .toolbar button { padding:8px 12px; border-radius:8px; border:1px solid #e6e9ef; background:white; font-weight:700; cursor:pointer; }
+    .toolbar button.save { background:#f59e0b; color:white; border:none; }
+    .toolbar button.reset { background:#6b7280; color:white; border:none; }
+    .toolbar button.run { background:#0ea5a4; color:white; border:none; }
+    .toolbar button.submit { background:#2563eb; color:white; border:none; }
+    .editor-holder { height:65vh; border-radius:10px; overflow:hidden; box-shadow: 0 6px 18px rgba(2,6,23,0.04); }
+    .output { margin-top:10px; background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; min-height:120px; white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; }
+    .status { margin-top:12px; }
+    .badge { padding:6px 10px; border-radius:10px; font-weight:700; display:inline-block; }
+    .badge.done { background:#ecfdf5; color:#065f46; border:1px solid #bbf7d0; }
+    .badge.attempted { background:#fff7ed; color:#7c2d12; border:1px solid #fcd34d; }
+    .badge.not { background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
+
+    a.back { display:inline-block; margin-top:12px; color:#374151; font-weight:700; text-decoration:none; }
+
+    @media (max-width:980px) {
+      .container { grid-template-columns:1fr; padding:12px; }
+      .left { order:2; max-height:none; }
+      .right { order:1; }
+      .editor-holder { height:50vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Left: question details -->
+    <div class="panel left" id="leftPanel">
+      <div class="header">
+        <h1 id="qTitle">Loading...</h1>
+        <div id="qDifficulty" class="difficulty">--</div>
+      </div>
+
+      <div class="meta">
+        <div class="platform" id="qPlatform"><img id="qIcon" src="" alt="" onerror="this.style.display='none'"><span id="qPlatformName"></span></div>
+        <div class="tags" id="qTags"></div>
+      </div>
+
+      <div class="description" id="qDescription"></div>
+
+      <div id="qExamples"></div>
+
+      <a class="back" href="/codingQuestions">← Back to Questions</a>
+
+      <div class="status" id="statusRow">Status:
+        <span id="statusBadge" class="badge not">Not Attempted</span>
+      </div>
+    </div>
+
+    <!-- Right: editor + controls -->
+    <div class="panel right">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="langSelect" title="Select language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+          </select>
+
+          <button id="saveBtn" class="save">Save</button>
+          <button id="resetBtn" class="reset">Reset</button>
+          <button id="downloadBtn">Download</button>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="runBtn" class="run">Run</button>
+          <button id="submitBtn" class="submit">Submit</button>
+        </div>
+      </div>
+
+      <div id="editor" class="editor-holder" role="region" aria-label="Code editor"></div>
+
+      <div class="output" id="outputPre">Output will appear here.</div>
+    </div>
+  </div>
+
+  <!-- 1) questions data (client-side file) -->
+  <script src="/js/questions.js"></script>
+
+  <!-- 2) Monaco loader -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.34.1/min/vs/loader.js"></script>
+
+  <script>
+    /* helper: debounce */
+    function debounce(fn, wait){ let t; return function(...a){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,a), wait); }; }
+
+    // leaderboard & points helpers (shared key names)
+    const LB_KEY = 'lc_leaderboard';
+    const USER_KEY = 'lc_username';
+
+    function getPointsForDifficulty(diff) {
+      switch((diff || '').toLowerCase()) {
+        case 'easy': return 3;
+        case 'medium': return 6;
+        case 'hard': return 10;
+        default: return 0;
+      }
+    }
+    function getLeaderboard() {
+      return JSON.parse(localStorage.getItem(LB_KEY) || '{}');
+    }
+    function saveLeaderboard(obj) {
+      localStorage.setItem(LB_KEY, JSON.stringify(obj));
+    }
+    function updateLeaderboard(user, diff) {
+      if (!user) user = localStorage.getItem(USER_KEY) || 'guest';
+      const lb = getLeaderboard();
+      if (!lb[user]) lb[user] = { points: 0, solved: 0 };
+      lb[user].points += getPointsForDifficulty(diff);
+      lb[user].solved = (lb[user].solved || 0) + 1;
+      saveLeaderboard(lb);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1) verify that questions is loaded
+      if (typeof questions === 'undefined') {
+        document.getElementById('leftPanel').innerHTML = '<h2 style="color:#c00">Error: questions not found.</h2><p>Make sure <code>/public/js/questions.js</code> exists and defines <code>const questions = [...]</code>.</p>';
+        return;
+      }
+
+      // 2) get id from URL: /questions/:id
+      const parts = location.pathname.split('/').filter(Boolean);
+      const maybeId = parts[parts.length - 1];
+      const qId = parseInt(maybeId, 10);
+      if (Number.isNaN(qId)) {
+        document.getElementById('leftPanel').innerHTML = '<h2>Invalid question id in URL.</h2>';
+        return;
+      }
+
+      // 3) find question object
+      const question = questions.find(q => Number(q.id) === qId || q.index === qId || Number(qId) === qId && q.id === undefined && questions.indexOf(q) === qId);
+      if (!question) {
+        document.getElementById('leftPanel').innerHTML = '<h2>Question not found (id:'+qId+').</h2>';
+        return;
+      }
+
+      // current user (fall back to guest)
+      const currentUser = localStorage.getItem(USER_KEY) || 'guest';
+
+      // create storage keys (per user)
+      const statusKey = `status_${currentUser}_q${qId}`;
+      const pointsFlagKey = `${statusKey}_pointsAdded`;
+      function codeKey(lang) { return `code_${currentUser}_q${qId}_${lang}`; }
+
+      // 4) populate left details
+      document.getElementById('qTitle').textContent = question.title || '';
+      const diffEl = document.getElementById('qDifficulty');
+      diffEl.textContent = (question.difficulty || '').toUpperCase();
+      diffEl.className = 'difficulty ' + ((question.difficulty || '').toLowerCase());
+
+      const iconEl = document.getElementById('qIcon');
+      iconEl.src = question.icon || '';
+      iconEl.onerror = () => iconEl.style.display = 'none';
+      document.getElementById('qPlatformName').textContent = question.platform || '';
+
+      document.getElementById('qTags').innerHTML = (question.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+
+      const desc = document.getElementById('qDescription');
+      desc.innerHTML = `<h3>Problem</h3><p>${question.description || ''}</p>`;
+      if (question.constraints && question.constraints.length) {
+        desc.innerHTML += '<h4>Constraints</h4><ul>' + question.constraints.map(c => `<li>${c}</li>`).join('') + '</ul>';
+      }
+
+      const exWrap = document.getElementById('qExamples');
+      if (question.examples && question.examples.length) {
+        exWrap.innerHTML = '<h4>Examples</h4>' + question.examples.map(ex => `<div class="example"><p><b>Input:</b> ${ex.input}</p><p><b>Output:</b> ${ex.output}</p>${ex.explanation ? `<p><b>Explanation:</b> ${ex.explanation}</p>` : ''}</div>`).join('');
+      }
+
+      // 5) status from localStorage
+      function setStatusBadge(status) {
+        const b = document.getElementById('statusBadge');
+        if (status === 'solved') { b.textContent = 'Done'; b.className = 'badge done'; }
+        else if (status === 'attempted') { b.textContent = 'Attempted'; b.className = 'badge attempted'; }
+        else { b.textContent = 'Not Attempted'; b.className = 'badge not'; }
+      }
+      const savedStatus = localStorage.getItem(statusKey);
+      setStatusBadge(savedStatus === 'solved' ? 'solved' : savedStatus === 'attempted' ? 'attempted' : null);
+
+      // 6) Monaco Editor init
+      // helper: get saved or starter code
+      function getSavedOrStarter(lang) {
+        const k = codeKey(lang);
+        const s = localStorage.getItem(k);
+        if (s !== null) return s;
+        return (question.starterCode && question.starterCode[lang]) || '';
+      }
+
+      require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.34.1/min/vs' }});
+      require(['vs/editor/editor.main'], function() {
+        const defaultLang = 'javascript';
+        const editor = monaco.editor.create(document.getElementById('editor'), {
+          value: getSavedOrStarter(defaultLang),
+          language: defaultLang,
+          automaticLayout: true,
+          minimap: { enabled: false },
+          fontSize: 14
+        });
+
+        // expose for debug if needed
+        window._editor = editor;
+
+        // set language model & code
+        function setLanguage(lang) {
+          try {
+            const model = editor.getModel();
+            monaco.editor.setModelLanguage(model, lang === 'cpp' ? 'cpp' : lang);
+          } catch (e) {}
+          editor.setValue(getSavedOrStarter(lang));
+        }
+
+        // Buttons
+        document.getElementById('saveBtn').addEventListener('click', () => {
+          const lang = document.getElementById('langSelect').value;
+          const k = codeKey(lang);
+          localStorage.setItem(k, editor.getValue());
+          document.getElementById('outputPre').textContent = 'Saved to localStorage.';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          const lang = document.getElementById('langSelect').value;
+          const starter = (question.starterCode && question.starterCode[lang]) || '';
+          editor.setValue(starter);
+          document.getElementById('outputPre').textContent = 'Reset to starter code.';
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+          const lang = document.getElementById('langSelect').value;
+          const extMap = { javascript:'js', python:'py', java:'java', cpp:'cpp' };
+          const ext = extMap[lang] || 'txt';
+          const fname = `${question.title.replace(/\s+/g,'_')}.${ext}`;
+          const blob = new Blob([editor.getValue()], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+        });
+
+        // Run & Submit (client-side JS only)
+        function runJS_once() {
+          const code = editor.getValue();
+          const out = document.getElementById('outputPre');
+          out.textContent = '';
+          try {
+            const wrapped = new Function(`${code}; return solve;`);
+            const fn = wrapped();
+            if (typeof fn !== 'function') throw new Error("Function 'solve' not found.");
+            const tc = (question.testCases && question.testCases[0]);
+            if (!tc) { out.textContent = 'No testcases to run.'; return; }
+            const res = fn(...tc.input);
+            out.textContent = `Input: ${JSON.stringify(tc.input)}\nOutput: ${JSON.stringify(res)}`;
+          } catch (err) {
+            out.textContent = 'Error: ' + (err.message || err);
+          }
+        }
+
+        function submitJS_all() {
+          const code = editor.getValue();
+          const out = document.getElementById('outputPre');
+          out.textContent = '';
+          try {
+            const wrapped = new Function(`${code}; return solve;`);
+            const fn = wrapped();
+            if (typeof fn !== 'function') throw new Error("Function 'solve' not found.");
+            const tcs = question.testCases || [];
+            if (!tcs.length) { out.textContent = 'No testcases.'; return; }
+            let allPass = true;
+            const lines = [];
+            tcs.forEach((tc, idx) => {
+              try {
+                const res = fn(...tc.input);
+                const pass = JSON.stringify(res) === JSON.stringify(tc.expected);
+                lines.push(`Test ${idx+1}: ${pass ? 'PASS' : 'FAIL'}\n Input: ${JSON.stringify(tc.input)}\n Expected: ${JSON.stringify(tc.expected)}\n Got: ${JSON.stringify(res)}`);
+                if (!pass) allPass = false;
+              } catch (e) {
+                allPass = false;
+                lines.push(`Test ${idx+1}: ERROR\n ${e.message || e}`);
+              }
+            });
+            out.textContent = lines.join('\n\n');
+            if (allPass) {
+              // Mark solved, save code, and award points (only once)
+              localStorage.setItem(statusKey, 'solved');
+              setStatusBadge('solved');
+
+              const lang = document.getElementById('langSelect').value;
+              localStorage.setItem(codeKey(lang), editor.getValue());
+
+              // award points only once per q for this user
+              if (!localStorage.getItem(pointsFlagKey)) {
+                updateLeaderboard(currentUser, question.difficulty);
+                localStorage.setItem(pointsFlagKey, 'true');
+                // dispatch storage event for other tabs (so codingQuestions can update)
+                try { localStorage.setItem('lc_lastUpdate','' + Date.now()); } catch(e){}
+              }
+            } else {
+              // mark attempted
+              localStorage.setItem(statusKey, 'attempted');
+              setStatusBadge('attempted');
+            }
+          } catch (err) {
+            out.textContent = 'Error: ' + (err.message || err);
+          }
+        }
+
+        // wire run/submit buttons
+        document.getElementById('runBtn').addEventListener('click', () => {
+          const lang = document.getElementById('langSelect').value;
+          if (lang !== 'javascript') { alert('Run is supported only for JavaScript in this demo.'); return; }
+          runJS_once();
+        });
+        document.getElementById('submitBtn').addEventListener('click', () => {
+          const lang = document.getElementById('langSelect').value;
+          if (lang !== 'javascript') { alert('Submit is supported only for JavaScript in this demo.'); return; }
+          submitJS_all();
+        });
+
+        // language selector
+        const langSelect = document.getElementById('langSelect');
+        langSelect.addEventListener('change', () => {
+          const lang = langSelect.value;
+          setLanguage(lang);
+          // enable run/submit only for JS
+          document.getElementById('runBtn').disabled = lang !== 'javascript';
+          document.getElementById('submitBtn').disabled = lang !== 'javascript';
+        });
+
+        // set initial state
+        document.getElementById('runBtn').disabled = false; // default JS
+        document.getElementById('submitBtn').disabled = false;
+
+        // expose editor for debugging if needed
+        window._questionEditor = editor;
+      }); // require
+    }); // DOMContentLoaded
+  </script>
+</body>
+</html>

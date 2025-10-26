@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Response</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .response-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 50px auto;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="response-container">
+        <h1 class="text-3xl font-bold text-center text-white mb-6">AI Assistant Response</h1>
+
+        <% if (response) { %>
+            <div class="text-lg text-white p-4 bg-indigo-500 bg-opacity-50 rounded-lg shadow-lg">
+                <p class="font-semibold text-xl mb-2"><strong>Response:</strong></p>
+                <pre class="whitespace-pre-wrap bg-gray-800 bg-opacity-50 p-4 rounded-lg"><%= response%></pre>
+            </div>
+
+        <% } else { %>
+            <p class="text-center text-white">No response available.</p>
+        <% } %>
+
+        <div class="mt-8 text-center">
+            <a href="/doubtPrompt" class="inline-block bg-indigo-600 text-white px-4 py-2 rounded-full hover:bg-indigo-700 transition duration-300">Back to Search</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

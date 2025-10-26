@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>EduVerse</title>
+
+   <!-- Font Awesome CDN link -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+   <link rel="stylesheet" href="../css/style.css">
+
+   <style>
+      .courses .box-container {
+   display: flex;
+   flex-wrap: wrap; /* Allow wrapping to handle multiple rows */
+   gap: 1rem; /* Space between items */
+   justify-content: center; /* Center items */
+}
+
+.courses .box-container .box {
+   flex: 1 1 calc(30% - 1rem); /* Default width: 25% of container */
+   max-width: calc(40% - 1rem);
+   min-width: 300px; /* Minimum size for single courses */
+   padding: 1rem;
+   border: 1px solid #ddd;
+   border-radius: 10px;
+   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+   transition: all 0.3s ease; /* Smooth resizing */
+}
+
+/* For smaller screen sizes */
+@media (max-width: 768px) {
+   .courses .box-container .box {
+      flex: 1 1 calc(50% - 1rem); /* Adjust to half-width for smaller screens */
+      max-width: calc(50% - 1rem);
+   }
+}
+
+@media (max-width: 480px) {
+   .courses .box-container .box {
+      flex: 1 1 100%; /* Full-width for small devices */
+      max-width: 100%;
+   }
+}
+      .header .flex {
+         padding: 1.5rem 7%;
+      }
+
+      .logo {
+         font-size: 2.5rem;
+         font-weight: bold;
+         color: var(--main-color);
+      }
+
+      .search-form input {
+         padding: 1rem;
+      }
+
+      .box {
+         transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .box:hover {
+         transform: translateY(-5px);
+         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .inline-btn,
+      .inline-option-btn {
+         transition: background-color 0.3s ease;
+      }
+
+      .inline-btn:hover,
+      .inline-option-btn:hover {
+         opacity: 0.9;
+      }
+
+      .footer {
+         padding: 2rem 7%;
+      }
+   </style>
+</head>
+
+<body>
+
+   
+   <header class="header">
+      <section class="flex">
+         <a href="/home" class="logo">EduVerse</a>
+
+         <form action="#" method="post" class="search-form" onsubmit="return false;">
+            <input type="text" id="search_box" required placeholder="Search courses..." maxlength="100" oninput="filterCourses()">
+            <button type="button" class="fas fa-search"></button>
+         </form>
+
+         <!-- Search Form with Filter Functionality -->
+         <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <div id="user-btn" class="fas fa-user"></div>
+            <div id="toggle-btn" class="fas fa-sun"></div>
+         </div>
+         <div class="profile">
+            <img src="../images/pic-1.jpg" class="image" alt="">
+            <h3 class="name"><%= username %></h3>
+            <p class="role"><%= email %></p>
+            <a href="/profile" class="btn">view profile</a>
+            <div class="flex-btn">
+               <a href="/logout" class="option-btn">logout</a>
+               <a href="/register" class="option-btn">register</a>
+            </div>
+         </div>
+      
+      </section>
+   </header>
+
+   <div class="side-bar">
+
+      <div id="close-btn">
+         <i class="fas fa-times"></i>
+      </div>
+   
+      <div class="profile">
+         <img src="../images/pic-1.jpg" class="image" alt="">
+         <h3 class="name"><%= username %></h3>
+         <p class="role"><%= email %></p>
+         <a href="/profile" class="btn">view profile</a>
+      </div>
+   
+    
+      <nav class="navbar">
+         <a href="/home"><i class="fas fa-home"></i><span>Home</span></a>
+         <a href="/courses"><i class="fas fa-graduation-cap"></i><span>Courses</span></a>
+         <!-- <a href="/teachers"><i class="fas fa-chalkboard-user"></i><span>Teachers</span></a> -->
+         <a href="/roadmapPrompt"><i class="fas fa-chalkboard-user"></i><span>AI Pro Roadmap</span></a>
+          <a href="/doubtPrompt"><i class="fas fa-question-circle"></i><span>AI Doubt Solver</span></a>
+         <a href="/codingQuestions"><i class="fas fa-brain"></i><span>Coding Questions</span></a>
+          <a href="/code_editor"><i class="fas fa-code"></i><span>CodeLab</span></a>
+         <a href="/resume"><i class="fas fa-file-alt"></i></i><span>Resume Analyser</span></a>
+         
+      </nav>
+   
+   </div>
+      </div>
+      </section>
+
+
+   </header>
+
+   <section class="home-grid">
+      <h1 class="heading">Quick Options</h1>
+   
+      <div class="box-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; padding: 1.5rem; max-width: 1200px; margin: 0 auto;">
+         <!-- CodeLab Box -->
+        <div class="box" style="background: #fff; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); transition: transform 0.3s;">
+   <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+      <i class="fas fa-clone" style="font-size: 2rem; color: #9b59b6; margin-right: 1rem;"></i>
+      <h3 class="title" style="font-size: 1.5rem; color: #333; margin: 0;">AI Flashcard Generator</h3>
+   </div>
+   <p class="tutor" style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">
+      Learn smarter, not harder. Turn notes into flashcards instantly.
+   </p>
+   <a href="/flashcards" class="inline-btn" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(45deg, #667eea, #764ba2); color: #fff; border-radius: 0.5rem; text-decoration: none; transition: background 0.3s ease;">
+      Generate Flashcards
+   </a>
+</div>
+
+   
+         <!-- AI Roadmap Generator Box -->
+         <div class="box" style="background: #fff; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); transition: transform 0.3s;">
+            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+               <i class="fas fa-map-signs" style="font-size: 2rem; color: #9B59B6; margin-right: 1rem;"></i>
+               <h3 class="title" style="font-size: 1.5rem; color: #333; margin: 0;">AI Roadmap Generator</h3>
+            </div>
+            <p class="tutor" style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">Get personalized learning paths tailored to your goals and interests.</p>
+            <a href="/roadmapPrompt" class="inline-btn" style="display: inline-block; padding: 0.8rem 1.5rem; background: #9B59B6; color: #fff; border-radius: 0.5rem; text-decoration: none; transition: background 0.3s ease;">Generate Roadmap</a>
+         </div>
+   
+         <!-- AI Quiz Generator Box -->
+         <div class="box" style="background: #fff; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); transition: transform 0.3s;">
+            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+               <i class="fas fa-brain" style="font-size: 2rem; color: #E74C3C; margin-right: 1rem;"></i>
+               <h3 class="title" style="font-size: 1.5rem; color: #333; margin: 0;">AI Quiz Generator</h3>
+            </div>
+            <p class="tutor" style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">Test your knowledge with AI-generated quizzes customized to your level.</p>
+            <a href="/quiz" class="inline-btn" style="display: inline-block; padding: 0.8rem 1.5rem; background: #E74C3C; color: #fff; border-radius: 0.5rem; text-decoration: none; transition: background 0.3s ease;">Take Quiz</a>
+         </div>
+      </div>
+   </section>
+
+   </header>
+
+   <section class="courses">
+      <h1 class="heading">Courses</h1>
+      <div class="box-container" id="video-container"></div>
+   </section>
+
+  
+
+   <!-- Custom JS file link -->
+   <script src="../js/script.js"></script>
+
+<div id="videosData" data-videos='<%- JSON.stringify(videos) %>' style="display: none;"></div>
+
+   <!-- JavaScript for embedding and filtering courses -->
+   <script>
+      // Sample YouTube videos data
+      const videos = JSON.parse(document.getElementById("videosData").getAttribute("data-videos"));
+      console.log(videos); 
+
+
+      
+      // Function to display courses in the video container
+      function embedYouTubeVideos(videos) {
+         var container = document.getElementById('video-container');
+         container.innerHTML = '';  // Clear existing content
+
+         videos.forEach(function(video) {
+            var box = document.createElement('div');
+            box.className = 'box';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'thumb';
+
+            var link = document.createElement('a');
+            link.href = '/watch-video?id=' + video.id;
+
+            var img = document.createElement('img');
+            img.src = 'https://img.youtube.com/vi/' + video.id + '/0.jpg';
+            img.alt = 'Video Thumbnail';
+
+            var title = document.createElement('h3');
+            title.className = 'title';
+            title.textContent = video.title;
+
+            link.appendChild(img);
+            link.appendChild(title);
+            thumb.appendChild(link);
+            box.appendChild(thumb);
+            container.appendChild(box);
+         });
+      }
+
+      // Display all videos initially
+      embedYouTubeVideos(videos);
+
+      
+      function filterByStream(stream) {
+   var filteredVideos = stream === 'All' ? videos : videos.filter(function(video) {
+      return video.stream === stream;
+   });
+   embedYouTubeVideos(filteredVideos);  // Display filtered videos
+    }
+
+    function filterCourses() {
+    var searchQuery = document.getElementById('search_box').value.toLowerCase();
+    console.log("Search Query:", searchQuery);
+    var filteredVideos = videos.filter(function(video) {
+        // Ensure the video object has a title before checking
+        return video.title && video.title.toLowerCase().includes(searchQuery);
+    });
+    console.log("Filtered Videos:", filteredVideos);
+    embedYouTubeVideos(filteredVideos); // Display filtered results
+}
+
+function filterByTitle(title) {
+    console.log("Filter by title:", title);
+    if (!title) {
+        console.error("Title is undefined or empty.");
+        return;
+    }
+    var filteredVideos = videos.filter(function(video) {
+        return video.title && video.title.toLowerCase().includes(title.toLowerCase());
+    });
+    embedYouTubeVideos(filteredVideos); // Display filtered results
+}
+
+
+
+
+   </script>
+
+</body>
+</html>

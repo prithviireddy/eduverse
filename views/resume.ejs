@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-primary {
+            background-color: #6c5ce7;
+        }
+        .text-primary {
+            color: #6c5ce7;
+        }
+        .hover-primary:hover {
+            background-color: #5a4ad1;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 space-y-6">
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-primary mb-4">Resume Analyzer</h1>
+            <p class="text-gray-500 mb-6">Upload your resume for a comprehensive analysis</p>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="bg-red-50 border border-red-200 text-red-600 p-3 rounded-lg text-center">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/analyze" method="post" enctype="multipart/form-data" class="space-y-6">
+            <div class="border-2 border-dashed border-purple-200 rounded-lg p-6 text-center relative">
+                <input 
+                    type="file" 
+                    name="resume" 
+                    id="resume-upload" 
+                    accept=".pdf" 
+                    required 
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    onchange="updateFileName(this)"
+                />
+                <div class="pointer-events-none">
+                    <i class="fas fa-upload text-5xl text-primary mb-4"></i>
+                    <div id="file-name-display">
+                        <p class="text-gray-600">Drag and drop or <span class="text-primary font-semibold">Choose file</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-xs text-gray-500 mb-2">
+                PDF only, max file size 5MB
+            </div>
+
+            <button 
+                type="submit" 
+                id="analyze-button"
+                class="w-full py-3 bg-primary text-white rounded-lg hover-primary 
+                       transition-colors duration-300 flex items-center justify-center"
+            >
+                <i id="upload-icon" class="fas fa-cloud-upload-alt mr-2"></i>
+                Analyze Resume
+            </button>
+        </form>
+    </div>
+
+    <script>
+        function updateFileName(input) {
+            const fileNameDisplay = document.getElementById('file-name-display');
+            const analyzeButton = document.getElementById('analyze-button');
+            const uploadIcon = document.getElementById('upload-icon');
+
+            if (input.files && input.files.length > 0) {
+                const fileName = input.files[0].name;
+                const fileSize = input.files[0].size;
+                const fileType = input.files[0].type;
+
+                // Validate file type and size
+                if (fileType !== 'application/pdf') {
+                    alert('Please upload a PDF file.');
+                    input.value = ''; // Clear the input
+                    return;
+                }
+
+                if (fileSize > 5 * 1024 * 1024) {
+                    alert('File size should not exceed 5MB.');
+                    input.value = ''; // Clear the input
+                    return;
+                }
+
+                // Update display with file name
+                fileNameDisplay.innerHTML = `
+                    <div class="flex items-center justify-center text-green-600">
+                        <i class="fas fa-file-pdf mr-2"></i>
+                        <span>${fileName}</span>
+                    </div>
+                `;
+                
+                // Optional: Change button state
+                analyzeButton.classList.add('bg-green-500', 'hover:bg-green-600');
+                uploadIcon.className = 'fas fa-check mr-2';
+            }
+        }
+
+        // Handle form submission to show loading state
+        document.querySelector('form').addEventListener('submit', function() {
+            const analyzeButton = document.getElementById('analyze-button');
+            const uploadIcon = document.getElementById('upload-icon');
+
+            analyzeButton.innerHTML = `
+                <i class="fas fa-spinner fa-spin mr-2"></i>
+                Analyzing...
+            `;
+            analyzeButton.disabled = true;
+            analyzeButton.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6a1b9a;
+            --background-color: #f4f4f4;
+            --editor-background: white;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --background-color: #121212;
+            --editor-background: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--editor-background);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            transform: translateX(-5px);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg);
+        }
+
+        .editors-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            height: calc(100vh - 170px);
+        }
+
+        .editor-panel {
+            background-color: var(--editor-background);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .editor-panel:hover {
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--background-color);
+        }
+
+        .editor-textarea {
+            flex-grow: 1;
+            border: none;
+            padding: 1rem;
+            resize: none;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background-color: var(--editor-background);
+            color: var(--text-color);
+        }
+
+        .editor-textarea:focus {
+            outline: 2px solid var(--primary-color);
+        }
+
+        .output-section {
+            background-color: var(--editor-background);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            background-color: var(--background-color);
+        }
+
+        .output-frame {
+            flex-grow: 1;
+            border: none;
+            width: 100%;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="header">
+        <button class="back-button" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <button class="theme-toggle" id="theme-toggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+
+    <div class="editors-container">
+         <div class="editor-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <img src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/html/html.png" alt="HTML">
+                    <span>HTML</span>
+                </div>
+                <button class="copy-button" data-editor="html">Copy</button>
+            </div>
+            <textarea id="html-editor" class="editor-textarea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <img src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/css/css.png" alt="CSS">
+                    <span>CSS</span>
+                </div>
+                <button class="copy-button" data-editor="css">Copy</button>
+            </div>
+            <textarea id="css-editor" class="editor-textarea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <img src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/javascript/javascript.png" alt="JavaScript">
+                    <span>JavaScript</span>
+                </div>
+                <button class="copy-button" data-editor="js">Copy</button>
+            </div>
+            <textarea id="js-editor" class="editor-textarea" spellcheck="false"></textarea>
+        </div>
+    </div>
+
+    <div class="output-section">
+        <div class="output-header">
+            <span>Output Preview</span>
+            <button onclick="runCode()">Run Code</button>
+        </div>
+        <iframe id="output" class="output-frame"></iframe>
+    </div>
+
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+           function runCode() {
+            const htmlContent = document.getElementById('html-editor').value;
+            const cssContent = document.getElementById('css-editor').value;
+            const jsContent = document.getElementById('js-editor').value;
+
+            const iframe = document.getElementById('output');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(`
+                <html>
+                    <head>
+                        <style>${cssContent}</style>
+                    </head>
+                    <body>${htmlContent}<script>${jsContent}<\/script></body>
+                </html>`);
+            iframeDoc.close();
+        }
+
+        document.querySelectorAll('.copy-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const editorType = this.getAttribute('data-editor');
+                const editor = document.getElementById(`${editorType}-editor`);
+                editor.select();
+                document.execCommand('copy');
+            });
+        });
+ function toggleFullscreen() {
+            const outputSection = document.querySelector('.output-section');
+            outputSection.style.height = outputSection.style.height === '100vh' ? '33vh' : '100vh';
+        }
+
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

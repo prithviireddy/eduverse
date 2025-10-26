@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doubt Solver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css"> <!-- Font Awesome CDN -->
+    <style>
+        :root {
+            --light-bg: #eee;
+        }
+
+        /* Base Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: var(--light-bg);
+        }
+
+        /* Glass Effect */
+        .glass-bg {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* Animations */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in forwards;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Input Focus Styles */
+        .focus-ring {
+            transition: all 0.2s ease;
+        }
+
+        .focus-ring:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Button Hover Effect */
+        .hover-lift {
+            transition: transform 0.2s ease;
+        }
+
+        .hover-lift:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        /* Message Bubble */
+        .message-bubble {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+    <!-- Header -->
+<header class="bg-white border-b border-gray-200">
+    <div class="px-4">
+        <div class="flex items-center h-16">
+            <div class="flex items-center space-x-3">
+                <!-- Add a link to the home screen -->
+                <a href="/home" class="w-5 h-5 text-gray-600 hover:text-gray-900 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="flex items-center space-x-2 justify-center">
+                    <i class="fas fa-robot w-6 h-6 text-[#8e44ad]"></i>
+                    <h1 class="text-gray-900 font-semibold text-lg">Doubt Solver</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col p-4 md:p-6">
+        <!-- Chat Container -->
+        <div class="bg-white rounded-2xl flex-1 flex flex-col shadow-lg">
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 space-y-4" id="chatContainer">
+                <!-- Chat Messages will be dynamically added here -->
+
+            <!-- Input Form -->
+            <div class="p-4 md:p-6 border-t border-gray-100">
+                <form id="questionForm" action="/doubtPrompt" method="POST" class="max-w-4xl mx-auto">
+                    <div class="flex space-x-4">
+                        <input
+                            type="text"
+                            name="prompt"
+                            placeholder="Ask your question..."
+                            required
+                            class="flex-1 bg-gray-50 text-gray-900 placeholder-gray-500 rounded-xl px-4 py-3 focus-ring border border-gray-200"
+                        >
+                        <button
+                            type="submit"
+                            id="submitBtn"
+                            class="px-6 py-3 rounded-xl bg-[#8e44ad] hover:bg-[#8e44ad] text-white font-medium transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed hover-lift"
+                        >
+                            <i class="fas fa-paper-plane w-4 h-4"></i>
+                            <span>Send</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById("questionForm");
+        const chatContainer = document.getElementById("chatContainer");
+        const submitBtn = document.getElementById("submitBtn");
+    
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault(); // Prevent the form from submitting normally
+    
+            const inputField = form.elements["prompt"];
+            const userMessage = inputField.value.trim();
+    
+            if (!userMessage) return; // Do nothing for empty messages
+    
+            // Add the user's message to the chat
+            const userMessageHTML = `
+                <div class="flex items-end space-x-3 fade-in justify-end">
+                    <div class="flex-1 max-w-3xl">
+                        <div class="message-bubble rounded-2xl rounded-tr-none p-4 bg-[#8e44ad] text-white">
+                            <p class="whitespace-pre-wrap">${userMessage}</p>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gray-200 flex items-center justify-center">
+    <i class="fas fa-user w-5 h-5 text-[#8e44ad] text-center"></i>
+</div>
+
+                    </div>
+                </div>
+            `;
+            // Append to chat container
+            chatContainer.insertAdjacentHTML('beforeend', userMessageHTML);
+    
+            // Scroll to the bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+            // Clear the input field
+            inputField.value = "";
+    
+            // Show loading spinner on the send button
+            const loadingState = `
+                <div class="animate-spin rounded-full h-5 w-5 border-2 border-white/20 border-t-white"></div>
+            `;
+            const originalState = submitBtn.innerHTML;
+            submitBtn.innerHTML = loadingState;
+            submitBtn.disabled = true;
+    
+            // Send the user message to the server
+            try {
+                const response = await fetch("/doubtPrompt", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ prompt: userMessage }),
+                });
+                const data = await response.json();
+    
+                // Append AI response to the chat
+                const aiResponseHTML = `
+                    <div class="flex items-start space-x-3 fade-in">
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-lg bg-[#8e44ad] flex items-center justify-center">
+                                <i class="fas fa-robot w-5 h-5 text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 max-w-3xl">
+                            <div class="message-bubble rounded-2xl rounded-tl-none p-4 bg-gray-100 text-gray-900">
+                                <p class="whitespace-pre-wrap">${data.response}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                // Append to chat container
+                chatContainer.insertAdjacentHTML('beforeend', aiResponseHTML);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            } catch (error) {
+                console.error("Error:", error);
+            }
+    
+            // Reset button state
+            submitBtn.innerHTML = originalState;
+            submitBtn.disabled = false;
+        });
+    </script>
+    
+</body>
+</html>

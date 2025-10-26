@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Roadmap Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* Transition for smooth theme switching */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .montserrat { font-family: "Montserrat", sans-serif; }
+        .custom-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .skill-card { transition: all 0.3s ease; }
+        .skill-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 montserrat">
+    <!-- Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white custom-shadow">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <button onclick="window.history.back()" class="flex items-center space-x-2 text-gray-600 hover:text-indigo-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Back</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 pt-24 pb-8">
+        <h1 class="text-3xl font-bold mb-8 text-center text-gray-800">Skill Roadmap Generator</h1>
+        
+        <!-- Search Form -->
+        <form method="POST" action="/mapRender" class="w-full max-w-2xl mx-auto mb-12 px-4">
+            <div class="relative flex flex-col sm:flex-row gap-4">
+                <input type="text" 
+                       name="prompt" 
+                       required
+                       class="skill-input w-full px-6 py-4 bg-white border-2 border-gray-300 rounded-full focus:outline-none focus:border-indigo-400 transition-all placeholder-gray-500 text-gray-900 text-lg"
+                       placeholder="Enter a skill you want to learn" />
+                <button type="submit"
+                        class="w-full sm:w-auto px-8 py-4 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 bg-indigo-500 text-white rounded-full hover:bg-indigo-600 transition-all text-lg font-semibold shadow-md">
+                    Generate Roadmap
+                </button>
+            </div>
+        </form>
+        <!-- Popular Skills Grid -->
+        <div class="max-w-6xl mx-auto space-y-12">
+            <!-- Frontend Development -->
+            <div>
+                <h2 class="text-2xl font-bold mb-6 text-indigo-600">Frontend Development</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div onclick="setSkill('React')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-semibold text-gray-800">React</h3>
+                            <span class="px-2 py-1 text-sm bg-green-100 text-green-800 rounded-full">Popular</span>
+                        </div>
+                        <p class="text-gray-600">Frontend Framework</p>
+                    </div>
+                    
+                    <div onclick="setSkill('Angular')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Angular</h3>
+                        <p class="text-gray-600">Enterprise Framework</p>
+                    </div>
+
+                    <div onclick="setSkill('Vue.js')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Vue.js</h3>
+                        <p class="text-gray-600">Progressive Framework</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backend Development -->
+            <div>
+                <h2 class="text-2xl font-bold mb-6 text-indigo-600">Backend Development</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div onclick="setSkill('Node.js')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-semibold text-gray-800">Node.js</h3>
+                            <span class="px-2 py-1 text-sm bg-green-100 text-green-800 rounded-full">Popular</span>
+                        </div>
+                        <p class="text-gray-600">Backend Runtime</p>
+                    </div>
+
+                    <div onclick="setSkill('Python Django')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Python Django</h3>
+                        <p class="text-gray-600">Web Framework</p>
+                    </div>
+
+                    <div onclick="setSkill('Java Spring')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Java Spring</h3>
+                        <p class="text-gray-600">Enterprise Framework</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Technologies -->
+            <div>
+                <h2 class="text-2xl font-bold mb-6 text-indigo-600">Database Technologies</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div onclick="setSkill('MongoDB')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">MongoDB</h3>
+                        <p class="text-gray-600">NoSQL Database</p>
+                    </div>
+
+                    <div onclick="setSkill('PostgreSQL')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">PostgreSQL</h3>
+                        <p class="text-gray-600">Relational Database</p>
+                    </div>
+
+                    <div onclick="setSkill('Redis')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Redis</h3>
+                        <p class="text-gray-600">In-Memory Database</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DevOps & Cloud -->
+            <div>
+                <h2 class="text-2xl font-bold mb-6 text-indigo-600">DevOps & Cloud</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div onclick="setSkill('Docker')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Docker</h3>
+                        <p class="text-gray-600">Containerization</p>
+                    </div>
+
+                    <div onclick="setSkill('AWS')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-semibold text-gray-800">AWS</h3>
+                            <span class="px-2 py-1 text-sm bg-green-100 text-green-800 rounded-full">Popular</span>
+                        </div>
+                        <p class="text-gray-600">Cloud Platform</p>
+                    </div>
+
+                    <div onclick="setSkill('Kubernetes')" class="skill-card bg-white p-6 rounded-lg cursor-pointer custom-shadow hover:shadow-lg">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800">Kubernetes</h3>
+                        <p class="text-gray-600">Container Orchestration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Set skill from card
+        function setSkill(skill) {
+            const input = document.querySelector('.skill-input');
+            if (input) {
+                input.value = skill;
+            }
+        }
+        function redirectRoadmapgen() {
+            window.location.href = "/mapRender";
+        }
+    </script>
+</body>
+</html>
