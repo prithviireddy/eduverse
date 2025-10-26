@@ -328,21 +328,22 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
-app.use(expressSession({
-  store: new FileStore({
-    // Optional configurations:
-    path: './sessions',  // Folder where sessions will be stored
-    ttl: 3600            // Session time-to-live in seconds (optional)
-  }),
-  secret: '53bda65d67ac848a6d5f938d3c8969996d69b0e61b14950ce0ee2aed35309aa7',
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-      secure: false, // Set to true if using HTTPS
-      httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-  }
-}));
+// Session configuration commented out - authentication removed
+// app.use(expressSession({
+//   store: new FileStore({
+//     // Optional configurations:
+//     path: './sessions',  // Folder where sessions will be stored
+//     ttl: 3600            // Session time-to-live in seconds (optional)
+//   }),
+//   secret: '53bda65d67ac848a6d5f938d3c8969996d69b0e61b14950ce0ee2aed35309aa7',
+//   resave: false,
+//   saveUninitialized: false,
+//   cookie: {
+//       secure: false, // Set to true if using HTTPS
+//       httpOnly: true,
+//       maxAge: 24 * 60 * 60 * 1000 // 24 hours
+//   }
+// }));
 
 async function authenticateToken(req, res, next) {
   const idToken = req.headers.authorization?.split(" ")[1];
@@ -371,7 +372,7 @@ const isAuth = (req, res, next) => {
 };
 
 app.get("/", (req, res) => {
-  res.render("login", { error: null, success: null });
+  res.redirect("/home");
 });
 
 app.get("/login", (req, res) => {
@@ -385,12 +386,12 @@ app.get("/logout", (req, res) => {
 app.get("/register", (req, res) => {
   res.render("register", { error: null });
 });
-app.get("/courses",isAuth, (req, res) => {
-  res.render("courses", { 
+app.get("/courses", (req, res) => {
+  res.render("courses", {
     videos: videos,
-    username: req.session.user.username,
-    email: req.session.user.email
-   }); 
+    username: req.session?.user?.username || 'Guest',
+    email: req.session?.user?.email || ''
+   });
 });
 app.get("/about", (req, res) => {
   res.render("about");
@@ -401,15 +402,15 @@ app.get("/code_editor", (req, res) => {
 app.get("/teachers", (req, res) => {
   res.render("teachers");
 });
-app.get("/contact",isAuth, (req, res) => {
+app.get("/contact", (req, res) => {
   res.render("contact",{
-    username: req.session.user.username,
-    email: req.session.user.email
+    username: req.session?.user?.username || 'Guest',
+    email: req.session?.user?.email || ''
   });
 });
 // Use middleware for protected routes
 // Replace your existing profile route with this single route
-app.get('/profile', isAuth, async (req, res) => {
+app.get('/profile', async (req, res) => {
   let quizHistory = [];
   
   try {
@@ -454,22 +455,22 @@ app.get('/profile', isAuth, async (req, res) => {
 app.get("/teacher_profile", (req, res) => {
   res.render("teacher_profile");
 });
-app.get("/update",isAuth, (req, res) => {
+app.get("/update", (req, res) => {
   res.render("update",{
-    username: req.session.user.username,
-    email: req.session.user.email
+    username: req.session?.user?.username || 'Guest',
+    email: req.session?.user?.email || ''
   });
 });
-app.get('/watch-video',isAuth, (req, res) => {
+app.get('/watch-video', (req, res) => {
   const videoId = req.query.id;
   const video = videos.find(v => v.id === videoId);
 
   if (video) {
      // Render the template with the selected video details
-     res.render('watch-video', { 
+     res.render('watch-video', {
       video ,
-      username: req.session.user.username,
-       email: req.session.user.email
+      username: req.session?.user?.username || 'Guest',
+       email: req.session?.user?.email || ''
      });
   } else {
      res.status(404).send("Video not found");
@@ -582,12 +583,12 @@ app.post("/login", async (req, res) => {
 
 
 
-app.get('/home', isAuth, (req, res) => {
+app.get('/home', (req, res) => {
   res.render("home", {
-    user: req.session.user,
+    user: req.session?.user || { username: 'Guest', email: '' },
     videos: videos,
-    username: req.session.user.username,
-    email: req.session.user.email
+    username: req.session?.user?.username || 'Guest',
+    email: req.session?.user?.email || ''
   });
 });
 
